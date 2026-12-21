@@ -1,0 +1,62 @@
+[
+  {
+    "id": "SO-001",
+    "title": "3-bedroom apartment in Eyl",
+    "location": "Eyl, Puntland",
+    "region": "Puntland",
+    "type": "Apartment",
+    "mode": "sale",
+    "price": 68000,
+    "currency": "USD",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "image": "/assets/images/properties/eyl-apartment.webp",
+    "description": "Modern apartment with ocean views, walking distance to the beach.",
+    "status": "available",
+    "updated": "2026-11-16"
+  },
+  {
+    "id": "SO-002",
+    "title": "Residential land plot in Garowe",
+    "location": "Garowe, Puntland",
+    "region": "Puntland",
+    "type": "Land",
+    "mode": "sale",
+    "price": 32000,
+    "currency": "USD",
+    "image": "/assets/images/properties/garowe-land.webp",
+    "description": "Cleared residential plot with utility connections nearby. 500 sqm.",
+    "status": "available",
+    "updated": "2026-11-15"
+  },
+  {
+    "id": "SO-003",
+    "title": "3-bedroom house in Mogadishu",
+    "location": "Mogadishu, Banadir",
+    "region": "Mogadishu",
+    "type": "House",
+    "mode": "rent",
+    "price": 1200,
+    "currency": "USD",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "image": "/assets/images/properties/mogadishu-house.webp",
+    "description": "Newly renovated family home near the old town.",
+    "status": "available",
+    "updated": "2026-11-14"
+  },
+  {
+    "id": "SO-004",
+    "title": "Coastal land plot near Mogadishu",
+    "location": "Mogadishu coast",
+    "region": "Mogadishu",
+    "type": "Land",
+    "mode": "sale",
+    "price": 85000,
+    "currency": "USD",
+    "image": "/assets/images/properties/mogadishu-land.webp",
+    "description": "Large coastal development plot with direct access to the beach.",
+    "status": "available",
+    "updated": "2026-11-10"
+  }
+]
