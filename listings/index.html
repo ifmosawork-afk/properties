@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Property Listings | AM Properties</title>
   <meta name="description" content="Live property listings from AM Properties — apartments, houses and land plots currently available in Somalia.">
-  <link rel="canonical" href="https://properties.am-internationalgroup.com/listings.html">
+  <link rel="canonical" href="https://properties.am-internationalgroup.com/listings">
   <meta name="theme-color" content="#0e0e10">
   <meta name="robots" content="noindex, follow">
 
-  <link rel="icon" type="image/webp" href="properties-logo.webp">
-  <link rel="apple-touch-icon" href="properties-logo.webp">
+  <link rel="icon" type="image/webp" href="/properties-logo.webp">
+  <link rel="apple-touch-icon" href="/properties-logo.webp">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -210,8 +210,8 @@
   <!-- ============ HEADER ============ -->
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="AM Properties — home">
-        <img class="brand-mark" src="properties-logo.webp" width="720" height="851" alt="">
+      <a class="brand" href="/" aria-label="AM Properties — home">
+        <img class="brand-mark" src="/properties-logo.webp" width="720" height="851" alt="">
         <span class="brand-text">
           <span class="brand-name">AM Properties</span>
           <span class="brand-sub">Group</span>
@@ -227,12 +227,12 @@
 
       <nav class="primary-nav" id="primary-nav" aria-label="Primary">
         <ul class="nav-list">
-          <li><a class="nav-link" href="index.html">Home</a></li>
-          <li><a class="nav-link is-active" href="listings.html" aria-current="page">Listings</a></li>
-          <li><a class="nav-link" href="index.html#somalia">Somalia</a></li>
-          <li><a class="nav-link" href="index.html#kenya">Kenya</a></li>
+          <li><a class="nav-link" href="/">Home</a></li>
+          <li><a class="nav-link is-active" href="/listings" aria-current="page">Listings</a></li>
+          <li><a class="nav-link" href="/#somalia">Somalia</a></li>
+          <li><a class="nav-link" href="/#kenya">Kenya</a></li>
           <li class="nav-cta">
-            <a class="btn btn-outline btn-sm" href="index.html#contact">Contact</a>
+            <a class="btn btn-outline btn-sm" href="/#contact">Contact</a>
           </li>
         </ul>
 
@@ -309,8 +309,8 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
-          <a class="brand brand--footer" href="index.html" aria-label="AM Properties — home">
-            <img class="brand-mark" src="properties-logo.webp" width="720" height="851" alt="">
+          <a class="brand brand--footer" href="/" aria-label="AM Properties — home">
+            <img class="brand-mark" src="/properties-logo.webp" width="720" height="851" alt="">
             <span class="brand-text">
               <span class="brand-name">AM Properties</span>
               <span class="brand-sub">Group</span>
@@ -322,12 +322,12 @@
         <div class="footer-col">
           <h3 class="footer-heading">Properties</h3>
           <ul>
-            <li><a href="listings.html">Live Listings</a></li>
-            <li><a href="index.html#puntland">Buildings — Puntland</a></li>
-            <li><a href="index.html#puntland">Land — Puntland</a></li>
-            <li><a href="index.html#mogadishu">Buildings — Mogadishu</a></li>
-            <li><a href="index.html#mogadishu">Land — Mogadishu</a></li>
-            <li><a href="index.html#kenya">Kenya via Relocate to Kenya</a></li>
+            <li><a href="/listings">Live Listings</a></li>
+            <li><a href="/#puntland">Buildings — Puntland</a></li>
+            <li><a href="/#puntland">Land — Puntland</a></li>
+            <li><a href="/#mogadishu">Buildings — Mogadishu</a></li>
+            <li><a href="/#mogadishu">Land — Mogadishu</a></li>
+            <li><a href="/#kenya">Kenya via Relocate to Kenya</a></li>
           </ul>
         </div>
 
@@ -380,7 +380,6 @@
       filters: { type: 'all', mode: 'all', sort: 'updated' }
     };
 
-    // --- helpers ---
     function escapeHtml(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
         return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -401,7 +400,6 @@
       return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
-    // --- render ---
     function renderCard(item) {
       var img = item.image || '';
       var badge = '';
@@ -495,7 +493,6 @@
 
     function resetFilters() {
       state.filters = { type: 'all', mode: 'all', sort: 'updated' };
-      // Reset button states
       document.querySelectorAll('[data-filter-group]').forEach(function (group) {
         var groupName = group.getAttribute('data-filter-group');
         group.querySelectorAll('button').forEach(function (btn) {
@@ -505,7 +502,6 @@
       render();
     }
 
-    // --- filter button clicks ---
     function bindFilters() {
       document.querySelectorAll('[data-filter-group]').forEach(function (group) {
         var groupName = group.getAttribute('data-filter-group');
@@ -523,7 +519,6 @@
       });
     }
 
-    // --- load data ---
     function load() {
       grid.innerHTML =
         '<li class="listings-state">' +
@@ -544,7 +539,7 @@
             grid.innerHTML =
               '<li class="listings-state">' +
                 '<strong>No listings available at the moment.</strong>' +
-                '<span>Please check back soon, or <a href="index.html#contact" style="color:var(--silver-light);border-bottom:1px solid var(--line-strong);">contact us</a> to discuss your requirements.</span>' +
+                '<span>Please check back soon, or <a href="/#contact" style="color:var(--silver-light);border-bottom:1px solid var(--line-strong);">contact us</a> to discuss your requirements.</span>' +
               '</li>';
             if (countEl) countEl.textContent = '0 listings';
             return;
@@ -559,7 +554,7 @@
           grid.innerHTML =
             '<li class="listings-state">' +
               '<strong>Could not load listings.</strong>' +
-              '<span>Please <a href="index.html#contact" style="color:var(--silver-light);border-bottom:1px solid var(--line-strong);">contact us</a> for assistance, or try refreshing the page.</span>' +
+              '<span>Please <a href="/#contact" style="color:var(--silver-light);border-bottom:1px solid var(--line-strong);">contact us</a> for assistance, or try refreshing the page.</span>' +
               '<button type="button" id="retry-listings">Retry</button>' +
             '</li>';
           var retryBtn = document.getElementById('retry-listings');
@@ -567,10 +562,8 @@
         });
     }
 
-    // --- start ---
     load();
 
-    // Year in footer
     var y = document.getElementById('year');
     if (y) y.textContent = new Date().getFullYear();
   })();
