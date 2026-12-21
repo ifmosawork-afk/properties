@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Property Listings | AM Properties</title>
+  <meta name="description" content="Live property listings from AM Properties — apartments, houses and land plots currently available in Somalia.">
+  <link rel="canonical" href="https://properties.am-internationalgroup.com/listings.html">
+  <meta name="theme-color" content="#0e0e10">
+  <meta name="robots" content="noindex, follow">
+
+  <link rel="icon" type="image/webp" href="properties-logo.webp">
+  <link rel="apple-touch-icon" href="properties-logo.webp">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap">
+
+  <link rel="stylesheet" href="https://am-internationalgroup.com/style.css">
+
+  <style>
+    /* Grid + card tweaks for the listings page */
+    .properties-page .division-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .properties-page .division {
+      flex-direction: column;
+    }
+    .properties-page .division-media {
+      flex: none;
+      aspect-ratio: 16 / 10;
+      min-height: 0;
+      position: relative;
+    }
+    .properties-page .division-media img {
+      object-fit: cover;
+    }
+    @media (max-width: 1180px) {
+      .properties-page .division-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .properties-page .division-grid { grid-template-columns: 1fr; }
+      .properties-page .division { flex-direction: column; }
+      .properties-page .division-media { aspect-ratio: 16 / 10; }
+    }
+
+    /* Property card bits */
+    .property-badge {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      z-index: 2;
+      padding: 0.35rem 0.75rem;
+      font-family: var(--font-body);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: var(--silver-metal);
+      color: #121214;
+      border-radius: 2px;
+    }
+    .property-badge--rent {
+      background: var(--burgundy);
+      color: var(--silver-light);
+    }
+    .property-badge--sold,
+    .property-badge--rented {
+      background: #444;
+      color: #ddd;
+    }
+
+    .property-meta {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--silver-dark);
+      margin-bottom: 0.6rem;
+    }
+
+    .property-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 0.8rem 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .property-features span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .property-price {
+      margin-top: auto;
+      padding-top: 1.1rem;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--silver-light);
+      line-height: 1;
+    }
+
+    /* Loading / empty / error states */
+    .listings-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 1.5rem;
+      border: 1px dashed var(--line);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+    .listings-state strong {
+      display: block;
+      color: var(--silver-light);
+      margin-bottom: 0.5rem;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 500;
+    }
+    .listings-state button {
+      margin-top: 1rem;
+      padding: 0.6rem 1.2rem;
+      font: inherit;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--silver-light);
+      border: 1px solid var(--line-strong);
+      cursor: pointer;
+      border-radius: 2px;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .listings-state button:hover {
+      border-color: var(--silver);
+      background: rgba(200, 204, 210, 0.07);
+    }
+
+    /* Filter toolbar */
+    .listings-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 1.5rem 2.5rem;
+      margin: 2.5rem 0 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .toolbar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .toolbar-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .toolbar-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .toolbar-buttons button {
+      padding: 0.55rem 1rem;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      border-radius: 2px;
+      transition: border-color 0.3s, color 0.3s, background 0.3s;
+    }
+    .toolbar-buttons button:hover {
+      border-color: var(--line-strong);
+      color: var(--silver-light);
+    }
+    .toolbar-buttons button.is-active {
+      border-color: var(--silver);
+      color: var(--silver-light);
+      background: rgba(200, 204, 210, 0.08);
+    }
+
+    .listings-count {
+      margin-left: auto;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+
+    @media (max-width: 720px) {
+      .listings-count { margin-left: 0; }
+    }
+  </style>
+
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="https://am-internationalgroup.com/script.js" defer></script>
+</head>
+<body class="has-hero properties-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="AM Properties — home">
+        <img class="brand-mark" src="properties-logo.webp" width="720" height="851" alt="">
+        <span class="brand-text">
+          <span class="brand-name">AM Properties</span>
+          <span class="brand-sub">Group</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="visually-hidden">Open menu</span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link is-active" href="listings.html" aria-current="page">Listings</a></li>
+          <li><a class="nav-link" href="index.html#somalia">Somalia</a></li>
+          <li><a class="nav-link" href="index.html#kenya">Kenya</a></li>
+          <li class="nav-cta">
+            <a class="btn btn-outline btn-sm" href="index.html#contact">Contact</a>
+          </li>
+        </ul>
+
+        <div class="nav-panel-footer">
+          <a href="mailto:info@am-internationalgroup.com">info@am-internationalgroup.com</a>
+          <a href="tel:+447943146345">+44 7943 146345</a>
+        </div>
+      </nav>
+
+      <div class="nav-backdrop" id="nav-backdrop" hidden></div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ LISTINGS HEADER ============ -->
+    <section class="section" id="listings" style="padding-top: calc(var(--header-h) + 4rem);">
+      <div class="container">
+        <header class="section-head section-head--stacked" data-reveal>
+          <p class="eyebrow">Live Listings</p>
+          <h1 class="section-title">Property Listings</h1>
+          <p class="section-intro">Apartments, houses and land plots currently available in Somalia &mdash; updated as new listings come in. For Kenya, see <a href="https://relocatetokenya.co.ke/properties/" target="_blank" rel="noopener" style="color:var(--silver-light);border-bottom:1px solid var(--line-strong);">Relocate to Kenya</a>.</p>
+        </header>
+
+        <!-- Filter toolbar -->
+        <div class="listings-toolbar" id="listings-toolbar" hidden>
+          <div class="toolbar-group">
+            <span class="toolbar-label">Type</span>
+            <div class="toolbar-buttons" data-filter-group="type">
+              <button type="button" data-value="all" class="is-active">All</button>
+              <button type="button" data-value="Apartment">Apartment</button>
+              <button type="button" data-value="House">House</button>
+              <button type="button" data-value="Villa">Villa</button>
+              <button type="button" data-value="Land">Land</button>
+              <button type="button" data-value="Commercial">Commercial</button>
+            </div>
+          </div>
+
+          <div class="toolbar-group">
+            <span class="toolbar-label">Mode</span>
+            <div class="toolbar-buttons" data-filter-group="mode">
+              <button type="button" data-value="all" class="is-active">All</button>
+              <button type="button" data-value="sale">For Sale</button>
+              <button type="button" data-value="rent">For Rent</button>
+            </div>
+          </div>
+
+          <div class="toolbar-group">
+            <span class="toolbar-label">Sort</span>
+            <div class="toolbar-buttons" data-filter-group="sort">
+              <button type="button" data-value="updated" class="is-active">Newest</button>
+              <button type="button" data-value="price-asc">Price: Low → High</button>
+              <button type="button" data-value="price-desc">Price: High → Low</button>
+            </div>
+          </div>
+
+          <span class="listings-count" id="listings-count"></span>
+        </div>
+
+        <!-- Grid -->
+        <ul class="division-grid" id="listings-grid">
+          <li class="listings-state">
+            <strong>Loading listings…</strong>
+            <span>Fetching the latest properties.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand brand--footer" href="index.html" aria-label="AM Properties — home">
+            <img class="brand-mark" src="properties-logo.webp" width="720" height="851" alt="">
+            <span class="brand-text">
+              <span class="brand-name">AM Properties</span>
+              <span class="brand-sub">Group</span>
+            </span>
+          </a>
+          <p>AM Properties sells buildings and land in Somalia and Kenya — focused on Puntland in the north and Mogadishu in the south, with Kenya listings via our sister company Relocate to Kenya. A division of AM International Group.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Properties</h3>
+          <ul>
+            <li><a href="listings.html">Live Listings</a></li>
+            <li><a href="index.html#puntland">Buildings — Puntland</a></li>
+            <li><a href="index.html#puntland">Land — Puntland</a></li>
+            <li><a href="index.html#mogadishu">Buildings — Mogadishu</a></li>
+            <li><a href="index.html#mogadishu">Land — Mogadishu</a></li>
+            <li><a href="index.html#kenya">Kenya via Relocate to Kenya</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Group Divisions</h3>
+          <ul>
+            <li><a href="https://construction.am-internationalgroup.com">AM Construction</a></li>
+            <li><a href="https://marketing.am-internationalgroup.com">AM Marketing</a></li>
+            <li><a href="https://tourism.am-internationalgroup.com">AM Tourism</a></li>
+            <li><a href="https://fmcg.am-internationalgroup.com">AM FMCG &amp; Commodities</a></li>
+            <li><a href="https://manpower.am-internationalgroup.com">AM Manpower</a></li>
+            <li><a href="https://logistics.am-internationalgroup.com">AM Logistics</a></li>
+            <li><a href="https://investments.am-internationalgroup.com">AM Investments</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Contact</h3>
+          <ul class="footer-contact">
+            <li><span>Email</span><a href="mailto:info@am-internationalgroup.com">info@am-internationalgroup.com</a></li>
+            <li><span>Telephone</span><a href="tel:+447943146345">+44 7943 146345</a></li>
+            <li><span>Group</span><a href="https://am-internationalgroup.com">am-internationalgroup.com</a></li>
+            <li><span>Address</span>Hawkins Road, London UK NW10 9DF</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; <span id="year">2025</span> AM International Group. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="https://am-internationalgroup.com/privacy.html">Privacy Policy</a>
+          <a href="https://am-internationalgroup.com/terms.html">Terms of Use</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ LISTINGS SCRIPT ============ -->
+  <script>
+  (function () {
+    'use strict';
+
+    var DATA_URL = '/data/properties.json';
+    var grid = document.getElementById('listings-grid');
+    var toolbar = document.getElementById('listings-toolbar');
+    var countEl = document.getElementById('listings-count');
+
+    var state = {
+      items: [],
+      filters: { type: 'all', mode: 'all', sort: 'updated' }
+    };
+
+    // --- helpers ---
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    }
+
+    function formatPrice(price, currency) {
+      if (price == null || price === '' || isNaN(Number(price))) return 'Price on request';
+      var n = Number(price);
+      var formatted = n.toLocaleString('en-US');
+      return currency ? escapeHtml(currency) + ' ' + formatted : formatted;
+    }
+
+    function formatDate(d) {
+      if (!d) return '';
+      var date = new Date(d);
+      if (isNaN(date.getTime())) return '';
+      return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    // --- render ---
+    function renderCard(item) {
+      var img = item.image || '';
+      var badge = '';
+      if (item.mode === 'rent') {
+        badge = '<span class="property-badge property-badge--rent">For Rent</span>';
+      } else if (item.mode === 'sale') {
+        badge = '<span class="property-badge">For Sale</span>';
+      }
+      if (item.status && item.status !== 'available') {
+        badge = '<span class="property-badge property-badge--' + escapeHtml(item.status) + '">' + escapeHtml(item.status) + '</span>';
+      }
+
+      var media = img
+        ? '<div class="division-media">' +
+            '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(item.title || 'Property') + '" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' +
+            badge +
+          '</div>'
+        : '';
+
+      var metaParts = [];
+      if (item.type) metaParts.push(item.type);
+      if (item.location) metaParts.push(item.location);
+      var meta = metaParts.length
+        ? '<div class="property-meta">' + metaParts.map(escapeHtml).join(' &middot; ') + '</div>'
+        : '';
+
+      var features = [];
+      if (item.bedrooms) features.push(item.bedrooms + (item.bedrooms === 1 ? ' bedroom' : ' bedrooms'));
+      if (item.bathrooms) features.push(item.bathrooms + (item.bathrooms === 1 ? ' bathroom' : ' bathrooms'));
+      var featuresHtml = features.length
+        ? '<div class="property-features">' + features.map(function (f) { return '<span>' + escapeHtml(f) + '</span>'; }).join('') + '</div>'
+        : '';
+
+      var updated = formatDate(item.updated);
+
+      return (
+        '<li class="division property-card">' +
+          media +
+          '<div class="division-body">' +
+            meta +
+            '<h3 class="division-name">' + escapeHtml(item.title || 'Untitled') + '</h3>' +
+            (item.description ? '<p>' + escapeHtml(item.description) + '</p>' : '') +
+            featuresHtml +
+            '<div class="property-price">' + formatPrice(item.price, item.currency) + '</div>' +
+            (updated ? '<div class="property-meta" style="margin-top:0.6rem;margin-bottom:0;">Updated ' + updated + '</div>' : '') +
+          '</div>' +
+        '</li>'
+      );
+    }
+
+    function applyFilters() {
+      var items = state.items.slice();
+      if (state.filters.type !== 'all') {
+        items = items.filter(function (i) {
+          return String(i.type || '').toLowerCase() === state.filters.type.toLowerCase();
+        });
+      }
+      if (state.filters.mode !== 'all') {
+        items = items.filter(function (i) {
+          return String(i.mode || '').toLowerCase() === state.filters.mode.toLowerCase();
+        });
+      }
+      if (state.filters.sort === 'updated') {
+        items.sort(function (a, b) { return new Date(b.updated || 0) - new Date(a.updated || 0); });
+      } else if (state.filters.sort === 'price-asc') {
+        items.sort(function (a, b) { return (Number(a.price) || 0) - (Number(b.price) || 0); });
+      } else if (state.filters.sort === 'price-desc') {
+        items.sort(function (a, b) { return (Number(b.price) || 0) - (Number(a.price) || 0); });
+      }
+      return items;
+    }
+
+    function render() {
+      var items = applyFilters();
+      if (countEl) {
+        countEl.textContent = items.length + ' of ' + state.items.length + ' listings';
+      }
+      if (items.length === 0) {
+        grid.innerHTML =
+          '<li class="listings-state">' +
+            '<strong>No listings match your filters.</strong>' +
+            '<span>Try clearing a filter to see more.</span>' +
+            '<button type="button" id="clear-filters">Clear filters</button>' +
+          '</li>';
+        var clearBtn = document.getElementById('clear-filters');
+        if (clearBtn) clearBtn.addEventListener('click', resetFilters);
+        return;
+      }
+      grid.innerHTML = items.map(renderCard).join('');
+    }
+
+    function resetFilters() {
+      state.filters = { type: 'all', mode: 'all', sort: 'updated' };
+      // Reset button states
+      document.querySelectorAll('[data-filter-group]').forEach(function (group) {
+        var groupName = group.getAttribute('data-filter-group');
+        group.querySelectorAll('button').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-value') === state.filters[groupName]);
+        });
+      });
+      render();
+    }
+
+    // --- filter button clicks ---
+    function bindFilters() {
+      document.querySelectorAll('[data-filter-group]').forEach(function (group) {
+        var groupName = group.getAttribute('data-filter-group');
+        group.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+          var value = btn.getAttribute('data-value');
+          if (!value) return;
+          state.filters[groupName] = value;
+          group.querySelectorAll('button').forEach(function (b) {
+            b.classList.toggle('is-active', b === btn);
+          });
+          render();
+        });
+      });
+    }
+
+    // --- load data ---
+    function load() {
+      grid.innerHTML =
+        '<li class="listings-state">' +
+          '<strong>Loading listings…</strong>' +
+          '<span>Fetching the latest properties.</span>' +
+        '</li>';
+
+      fetch(DATA_URL, { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('Failed to fetch listings (' + res.status + ')');
+          return res.json();
+        })
+        .then(function (data) {
+          if (!Array.isArray(data)) throw new Error('Listings data is not an array');
+          state.items = data;
+
+          if (state.items.length === 0) {
+            grid.innerHTML =
+              '<li class="listings-state">' +
+                '<strong>No listings available at the moment.</strong>' +
+                '<span>Please check back soon, or <a href="index.html#contact" style="color:var(--silver-light);border-bottom:1px solid var(--line-strong);">contact us</a> to discuss your requirements.</span>' +
+              '</li>';
+            if (countEl) countEl.textContent = '0 listings';
+            return;
+          }
+
+          if (toolbar) toolbar.hidden = false;
+          bindFilters();
+          render();
+        })
+        .catch(function (err) {
+          console.error(err);
+          grid.innerHTML =
+            '<li class="listings-state">' +
+              '<strong>Could not load listings.</strong>' +
+              '<span>Please <a href="index.html#contact" style="color:var(--silver-light);border-bottom:1px solid var(--line-strong);">contact us</a> for assistance, or try refreshing the page.</span>' +
+              '<button type="button" id="retry-listings">Retry</button>' +
+            '</li>';
+          var retryBtn = document.getElementById('retry-listings');
+          if (retryBtn) retryBtn.addEventListener('click', load);
+        });
+    }
+
+    // --- start ---
+    load();
+
+    // Year in footer
+    var y = document.getElementById('year');
+    if (y) y.textContent = new Date().getFullYear();
+  })();
+  </script>
+</body>
+</html>
